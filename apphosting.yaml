@@ -1,0 +1,27 @@
+
+# Settings to manage and configure a Firebase App Hosting backend.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  maxInstances: 1
+serviceAccount: ${PROJECT_ID}@appspot.gserviceaccount.com
+buildServiceAccount: ${PROJECT_ID}@appspot.gserviceaccount.com
+secrets:
+  - GEMINI_API_KEY
+requiredAPIs:
+  - firestore.googleapis.com
+  - identitytoolkit.googleapis.com
+  - iam.googleapis.com
+  - cloudresourcemanager.googleapis.com
+  - serviceusage.googleapis.com
+  - secretmanager.googleapis.com
+iam:
+  roles:
+    # Grant permissions to read and write to Firestore in the central project
+    - type: datastore.owner
+      project: almuerzo-central-v10
+    # Grant permissions to use other Google services like Auth & Secret Manager
+    - type: serviceusage.serviceUsageConsumer
+    # Grant permissions to access secrets in Secret Manager
+    - type: secretmanager.secretAccessor
+

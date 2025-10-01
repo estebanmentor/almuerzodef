@@ -1,0 +1,148 @@
+
+"""
+Defines a geographic point with latitude and longitude.
+Ensures coordinates have seven significant digits.
+"""
+type Location {
+  lat: Float
+  lon: Float
+}
+
+"""
+Represents the detailed physical address of a restaurant.
+"""
+type Address {
+  street: String
+  number: String
+  complementary: String
+  commune: String
+  region: String
+}
+
+"""
+Represents a specific seating area and its capacity.
+"""
+type CapacitySpace {
+  space: String
+  chairs: Int
+}
+
+"""
+Holds the restaurant's ratings from Google.
+"""
+type Rating {
+  google: Float
+  userCount: Int
+}
+
+"""
+Defines the policies of the restaurant, like no-show rules.
+"""
+type Policies {
+  noShowPolicyMinutes: Int
+  acceptsOnlineReservations: Boolean
+}
+
+"""
+Represents an authorized user who can manage the restaurant's profile.
+This is a sub-collection of a restaurant.
+"""
+type RestaurantUser @table(name: "users") {
+    id: ID! @pk
+    uid: String
+    firstName: String
+    lastName: String
+    email: String
+    role: String
+}
+
+"""
+Represents a single item on a restaurant's menu.
+This is a sub-collection of a restaurant.
+"""
+type MenuItem @table(name: "menuItems") {
+  id: ID! @pk
+  name: String
+  description: String
+  regularPrice: Float
+  salePrice: Float
+  takeawayPrice: Float
+  imageUrl: String
+  availableForTakeaway: Boolean
+  stock: Int
+}
+
+"""
+Represents a promotion or discount offered by a restaurant.
+This is a sub-collection of a restaurant.
+"""
+type Promotion @table(name: "promotions") {
+  id: ID! @pk
+  sponsor: String
+  type: String # Can be '$' or '%'
+  amount: Float
+  validFrom: Timestamp
+  validTo: Timestamp
+  daysOfWeek: [String]
+  appliesTo: String
+  description: String
+}
+
+"""
+Represents a reservation made at a restaurant.
+This is a part of the 'operations' sub-collection.
+"""
+type Reservation @table(name: "reservations") {
+  id: ID! @pk
+  userId: String
+  restaurantId: String
+}
+
+"""
+Represents a take-away order from a restaurant.
+This is a part of the 'operations' sub-collection.
+"""
+type TakeAwayOrder @table(name: "orders") {
+  id: ID! @pk
+  userId: String
+  restaurantId: String
+}
+
+"""
+Represents a restaurant in the platform. This is a root collection.
+The data is read-only from the app, except for user-specific fields.
+"""
+type Restaurant @table(name: "restaurants") {
+  id: ID! @pk
+  name: String
+  address: Address
+  location: Location
+  cuisine: String
+  imageUrl: String
+  isActive: Boolean
+  maxUsers: Int
+  capacity: [CapacitySpace]
+  rating: Rating
+  paymentMethods: [String]
+  isSponsored: Boolean
+  isFeatured: Boolean
+  priceLevel: Int
+  availableServices: [String]
+  policies: Policies
+  favoriteOfUserIds: [String] @firestore(writable: true)
+  dailyMenuSubscribers: [String] @firestore(writable: true)
+}
+
+"""
+Represents a user's personal contact. This is a root collection.
+"""
+type Contact @table(name: "contacts") {
+  id: ID! @pk
+  ownerId: String
+  firstName: String
+  lastName: String
+  avatarUrl: String
+  mobilePhone: String
+  whatsappPhone: String
+  email: String
+}
